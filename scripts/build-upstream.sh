@@ -9,8 +9,8 @@ set -euo pipefail
 # Override BIN_NAME if the compiled binary differs from package_name
 BIN_NAME="${BIN_NAME:-${DEB_PACKAGE_NAME}}"
 
-# Path to the main package relative to upstream/ (e.g., "." or "./cmd/${BIN_NAME}")
-GO_MAIN_PKG="."
+# Path to the main package (the main.go file) relative to upstream/ (e.g., "." or "./cmd/${BIN_NAME}")
+GO_MAIN_PKG="./cmd/kino"
 
 # Go toolchain version: "auto" downloads the latest stable release from go.dev,
 # or pin a specific version in X.Y.Z format (e.g., "1.24.0")
