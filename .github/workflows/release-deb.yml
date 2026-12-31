@@ -1,0 +1,60 @@
+name: Build and publish Debian package
+
+on:
+  # Uncomment after filling in the required fields below (stagger times across repos).
+  # schedule:
+  #   - cron: "0 4 * * *"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Upstream release tag to package (leave empty for latest)"
+        required: false
+        type: string
+      revision:
+        description: "Debian packaging revision"
+        required: false
+        type: string
+        default: "1"
+      architectures:
+        description: "Override targets: amd64, arm64, or all (leave empty for repo default)"
+        required: false
+        type: string
+      force_build:
+        description: "Rebuild and update the release even if it already exists"
+        required: false
+        type: boolean
+        default: false
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  release:
+    # Prevents accidental runs inside the template repo itself (rename to match your repo).
+    if: github.repository != 'Brozi/make-deb-template'
+    permissions:
+      contents: write
+    uses: Brozi/make-deb/.github/workflows/reusable-release-deb.yml@main
+    with:
+      # Required: replace before running
+      upstream_repository: "<owner>/<repo>"
+      package_name: "CHANGE_ME"
+      maintainer: "Jan Barchanowicz <barchanowiczjan@gmail.com>"
+      description: "Short one-line Debian package description"
+
+      # Optional overrides (leave commented to inherit defaults from Brozi/make-deb)
+      # homepage: "https://github.com/<owner>/<repo>"
+      # description_long: |
+      #   Extended package description.
+      # depends: "libc6 (>= 2.34)"
+      # recommends: "openssh-client"
+      # target_distributions: "debian:bookworm-slim,debian:trixie-slim,ubuntu:noble,ubuntu:resolute"
+      # default_architectures: "amd64,arm64"
+      # source_dir: "payload"
+      # build_script: "scripts/build-upstream.sh"
+
+      # Pass-through inputs (keep fallbacks so schedule and tag pushes pass valid types)
+      release_tag: ${{ inputs.release_tag || '' }}
+      revision: ${{ inputs.revision || '1' }}
+      architectures: ${{ inputs.architectures || '' }}
+      force_build: ${{ inputs.force_build || false }}
