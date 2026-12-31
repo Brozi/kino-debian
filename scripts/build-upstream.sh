@@ -103,6 +103,9 @@ if [[ "${INSTALLED_GO}" != "${TARGET_GO}" ]]; then
 
   curl -fsSL "${GO_URL}" -o "${TMP_DIR}/${GO_TARBALL}"
   printf '%s  %s\n' "${EXPECTED_SHA256}" "${TMP_DIR}/${GO_TARBALL}" | sha256sum --check -
+
+  rm -rf "${GO_INSTALL_DIR}/go"
+  tar -C "${GO_INSTALL_DIR}" -xzf "${TMP_DIR}/${GO_TARBALL}"
 fi
 
 # Allow go.mod's `go` / `toolchain` directive to fetch another version if needed
