@@ -2,8 +2,8 @@ name: Build and publish Debian package
 
 on:
   # Uncomment after filling in the required fields below (stagger times across repos).
-  # schedule:
-  #   - cron: "0 4 * * *"
+  schedule:
+    - cron: "30 2 * * *"
   workflow_dispatch:
     inputs:
       release_tag:
@@ -37,10 +37,10 @@ jobs:
     uses: Brozi/make-deb/.github/workflows/reusable-release-deb.yml@main
     with:
       # Required: replace before running
-      upstream_repository: "<owner>/<repo>"
-      package_name: "CHANGE_ME"
+      upstream_repository: "mmcdole/kino"
+      package_name: "kino"
       maintainer: "Jan Barchanowicz <barchanowiczjan@gmail.com>"
-      description: "Short one-line Debian package description"
+      description: "A terminal client for browsing and playing Kivo, Plex or Jellyfin media."
 
       # Optional overrides (leave commented to inherit defaults from Brozi/make-deb)
       # homepage: "https://github.com/<owner>/<repo>"
