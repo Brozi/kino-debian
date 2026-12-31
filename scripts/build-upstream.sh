@@ -77,12 +77,32 @@ if [[ "${INSTALLED_GO}" != "${TARGET_GO}" ]]; then
 
   GO_TARBALL="${TARGET_GO}.linux-${GO_ARCH}.tar.gz"
   GO_URL="https://go.dev/dl/${GO_TARBALL}"
-  curl -fsSL "${GO_URL}" -o "${TMP_DIR}/${GO_TARBALL}"
-  EXPECTED_SHA256="$(curl -fsSL "${GO_URL}.sha256" | tr -d '[:space:]')"
-  printf '%s  %s\n' "${EXPECTED_SHA256}" "${TMP_DIR}/${GO_TARBALL}" | sha256sum --check -
 
-  rm -rf "${GO_INSTALL_DIR}/go"
-  tar -C "${GO_INSTALL_DIR}" -xzf "${TMP_DIR}/${GO_TARBALL}"
+  EXPECTED_SHA256="$(
+    curl -fsSL "https://go.dev/dl/?mode=json&include=all" |
+      perl -MJSON::PP -e '
+          my $target = shift @ARGV;
+          local $/;
+          my $releases = decode_json(<STDIN>);
+          for my $rel (@$releases) {
+            for my $f (@{ $rel->{files} // [] }) {
+              if (($f->{filename} // "") eq $target) {
+                print $f->{sha256} // "";
+                exit 0;
+              }
+            }
+          }
+          die "Checksum not found for $target\n";
+        ' "${GO_TARBALL}"
+  )"
+
+  if [[ ! "${EXPECTED_SHA256}" =~ ^[0-9a-f]{64}$ ]]; then
+    echo "::error::Invalid or missing SHA-256 checksum for ${GO_TARBALL}: '${EXPECTED_SHA256}'"
+    exit 1
+  fi
+
+  curl -fsSL "${GO_URL}" -o "${TMP_DIR}/${GO_TARBALL}"
+  printf '%s  %s\n' "${EXPECTED_SHA256}" "${TMP_DIR}/${GO_TARBALL}" | sha256sum --check -
 fi
 
 # Allow go.mod's `go` / `toolchain` directive to fetch another version if needed
