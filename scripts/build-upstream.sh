@@ -107,11 +107,13 @@ rm -rf "${DEB_SOURCE_DIR}"
 install -Dm755 "${TMP_DIR}/${BIN_NAME}" \
   "${DEB_SOURCE_DIR}/usr/bin/${BIN_NAME}"
 
+install -Dm644 "upstream/config.example.yaml" \
+  "${DEB_SOURCE_DIR}/usr/share/doc/${DEB_PACKAGE_NAME}/examples/config.example.yaml"
+
+install -Dm644 "upstream/theme.example.yaml" \
+  "${DEB_SOURCE_DIR}/usr/share/doc/${DEB_PACKAGE_NAME}/examples/theme.example.yaml"
+
 # Optional package assets (uncomment and adjust paths per repository):
-# install -Dm644 "upstream/README.md" \
-#   "${DEB_SOURCE_DIR}/usr/share/doc/${DEB_PACKAGE_NAME}/README.md"
-# install -Dm644 "upstream/LICENSE" \
-#   "${DEB_SOURCE_DIR}/usr/share/doc/${DEB_PACKAGE_NAME}/LICENSE"
 # install -Dm644 "upstream/completions/${BIN_NAME}.bash" \
 #   "${DEB_SOURCE_DIR}/usr/share/bash-completion/completions/${BIN_NAME}"
 
