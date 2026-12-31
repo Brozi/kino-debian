@@ -133,8 +133,12 @@ install -Dm755 "${TMP_DIR}/${BIN_NAME}" \
 install -Dm644 "upstream/config.example.yaml" \
   "${DEB_SOURCE_DIR}/usr/share/doc/${DEB_PACKAGE_NAME}/examples/config.example.yaml"
 
-install -Dm644 "upstream/theme.example.yaml" \
-  "${DEB_SOURCE_DIR}/usr/share/doc/${DEB_PACKAGE_NAME}/examples/theme.example.yaml"
+# Package specific check for theme.example:
+# the file exists on main, but not in the latest tag yet
+if [[ -f "upstream/theme.example.yaml" ]]; then
+  install -Dm644 "upstream/theme.example.yaml" \
+    "${DEB_SOURCE_DIR}/usr/share/doc/${DEB_PACKAGE_NAME}/examples/theme.example.yaml"
+fi
 
 # Optional package assets (uncomment and adjust paths per repository):
 # install -Dm644 "upstream/completions/${BIN_NAME}.bash" \
